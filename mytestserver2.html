@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="tk"><head><meta charset="utf-8">
+<script>try{var __t=localStorage.getItem("mts_theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131f">
+<meta name="author" content="Hezretaly Meretgulyyew">
+<title>MyTestServer</title>
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#000;--s1:#0d0d0d;--s2:#1c1c1c;--line:#323232;--tx:#fff;--mut:#a8a8a8;
+ --gold:#ffd24d;--gold2:#f5b800;--ok:#3ddc84;--bad:#ff6b6b;--mid:#ffb02e;
+ --hdr:rgba(0,0,0,.93);--pa:#ffd24d;--pb:#f5b800;--pt:#000;
+ --r:16px;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)
+}
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#fff;--s1:#f3f4f6;--s2:#e4e7ec;--line:#c9ced6;--tx:#000;--mut:#4b5563;
+ --gold:#7a4d00;--gold2:#a86a00;--ok:#0a7d3c;--bad:#c01e1e;--mid:#a85b00;
+ --hdr:rgba(255,255,255,.95);--pa:#000;--pb:#2a2a2a;--pt:#fff
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ min-height:100vh}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s1);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700;background:var(--s2);touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.p{background:linear-gradient(135deg,var(--pa),var(--pb));color:var(--pt)}
+.d{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+
+/* header */
+header{position:sticky;top:0;z-index:20;padding:calc(10px + var(--sat)) 16px 10px;background:var(--hdr);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hd{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pa),var(--pb));color:var(--pt);display:grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+h1{margin:0;font-size:19px;letter-spacing:.2px}h1 span{color:var(--gold)}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);padding:6px 10px;border-radius:99px;background:var(--s1);border:1px solid var(--line);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(62,207,142,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
+
+main{max-width:900px;margin:auto;padding:14px 14px calc(150px + var(--sab))}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:13px}
+
+/* setup */
+#setup{margin-top:8vh;text-align:center;padding:24px 18px}
+#setup .ic{font-size:42px}
+#setup h2{margin:6px 0 8px;font-size:22px}
+#setup input{margin:14px 0 10px;text-align:center;font-size:22px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+#setup button{width:100%;font-size:17px;padding:14px}
+#serr{color:var(--bad);margin-top:10px;font-size:13px;min-height:18px}
+
+/* code card */
+.code{display:flex;align-items:center;gap:12px}
+.code .k{flex:1;min-width:0}
+.code b.v{display:block;color:var(--gold);font-size:22px;letter-spacing:1.5px;overflow-wrap:anywhere}
+.code button{padding:10px 14px;font-size:13px;flex:none}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:13px}
+details p{margin:6px 0 0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.st{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.st b{display:block;font-size:22px;color:var(--gold);line-height:1.2}
+.st span{font-size:11.5px;color:var(--mut)}
+
+/* filters */
+.filters{display:grid;gap:8px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+
+/* result cards */
+#rows{display:grid;gap:10px}
+.rc{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px;content-visibility:auto;contain-intrinsic-size:auto 88px}
+.gr{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:900;background:rgba(242,184,75,.14);color:var(--mid);border:1px solid rgba(242,184,75,.35)}
+.gr.g5{background:rgba(62,207,142,.14);color:var(--ok);border-color:rgba(62,207,142,.4)}
+.gr.g2{background:rgba(255,123,114,.14);color:var(--bad);border-color:rgba(255,123,114,.4)}
+.nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.sb{color:var(--mut);font-size:12.5px;margin-top:1px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--tx);white-space:nowrap}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.t{color:var(--mut)}
+.x{width:38px;height:38px;padding:0;border-radius:11px;font-size:15px;align-self:start}
+.more{width:100%;margin-top:10px}
+.empty{text-align:center;color:var(--mut);padding:36px 12px}
+.empty i{display:block;font-size:38px;font-style:normal;margin-bottom:6px}
+
+/* announcements */
+.ann b{font-size:16px}
+.ann .m{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ann .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.ann button{padding:8px 14px;font-size:13px}
+.form{display:grid;gap:8px}
+
+#lock{margin-top:8vh;text-align:center;padding:24px 18px}
+#lock .ic{font-size:42px}#lock h2{margin:6px 0 8px;font-size:22px}
+#lock input{margin:14px 0 10px;text-align:center;font-size:20px;letter-spacing:2px;font-weight:700;color:var(--gold)}
+#lock button{width:100%;font-size:17px;padding:14px}
+#lerr{color:var(--bad);margin-top:10px;font-size:13px;min-height:18px}
+#setup input.tf{font-size:17px;letter-spacing:0;margin:6px 0;color:var(--tx);font-weight:600}
+.tch{display:flex;align-items:center;gap:12px}.tch .k{flex:1;min-width:0}.tch b{display:block;font-size:17px;color:var(--gold);overflow-wrap:anywhere}
+.tch button{padding:10px 14px;flex:none}
+.tabs.t3{grid-template-columns:1fr 1fr 1fr}
+.tabs.t5{grid-template-columns:repeat(5,1fr);gap:4px}.tabs.t5 .tab{padding:6px 2px;font-size:10.5px}
+.bar{display:grid;grid-template-columns:62px 1fr 46px;gap:8px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--s1);border:1px solid var(--line);margin-bottom:6px;cursor:pointer}
+.bar.on{border-color:var(--gold)}.bar .bn{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.bar .tr{height:14px;border-radius:99px;background:var(--s2);overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:99px}
+.bar .pv{font-weight:800;font-size:13px;text-align:right}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{background:var(--s2);color:var(--gold);text-align:left;padding:8px 6px;font-size:11.5px;white-space:nowrap}
+.tb td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.tb .c{text-align:center}.tb .nmc{overflow-wrap:anywhere;min-width:110px}
+.tb tr.top td{background:rgba(62,207,142,.12)}.tb tr.bot td{background:rgba(255,123,114,.12)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.gchip{padding:9px 0;border-radius:10px;font-size:13px;background:var(--s2);color:var(--tx);border:1px solid var(--line)}
+.gchip.on{background:linear-gradient(135deg,var(--pa),var(--pb));color:var(--pt);border-color:transparent}
+.ovl{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.ovl>.card{max-width:520px;width:100%;max-height:94vh;overflow:auto;margin:0}
+.sec{margin:16px 0 6px;font-weight:800;color:var(--gold);font-size:14px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s1);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.mrow .n{flex:1;min-width:0;overflow-wrap:anywhere}.mrow .n small{display:block;color:var(--mut);font-size:12px}.mrow .md{font-size:20px;width:28px;text-align:center;flex:none}
+.up{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);cursor:pointer}
+#mon{flex:1;text-align:center;min-width:0}
+#theme{padding:6px 10px;font-size:12px;border:1px solid var(--line);background:var(--s1);color:var(--tx);border-radius:99px;font-weight:700;white-space:nowrap;flex:none}
+.hd{gap:8px}.pill{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;padding:6px 9px}
+h1{white-space:nowrap}
+.hint{background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;line-height:1.45}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;background:var(--s1);border:1px solid var(--line);border-radius:12px;position:relative;color:var(--tx)}
+.gb b{font-size:18px}.gb span{font-size:11.5px;color:var(--mut);font-weight:600}.gb.has{border-color:var(--gold)}
+.gb .od{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.gb small{font-size:11px;color:var(--bad)}
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 14px calc(8px + var(--sab));background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs{max-width:900px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;font-size:12.5px;background:transparent;color:var(--mut)}
+.tab .e{font-size:20px}
+.tab.on{background:var(--s2);color:var(--gold)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 0 0}
+footer b{color:var(--gold);font-weight:700}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translate(-50%,20px);background:var(--pa);color:var(--pt);font-weight:700;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50;font-size:14px;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:700px){
+ .acts{grid-template-columns:auto auto;justify-content:start}
+ .filters{grid-template-columns:2fr 1fr 1fr}.filters .row2{display:contents}
+ .rc{padding:14px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hd{flex-wrap:wrap}
+.rfr{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--pa),var(--pb));color:var(--pt);box-shadow:0 2px 10px rgba(245,184,0,.35);transition:transform .15s,box-shadow .15s}
+.rfr:hover{box-shadow:0 3px 14px rgba(245,184,0,.55)}
+.rfr:active{transform:scale(.9)}
+.rfr svg{display:block;transition:transform .4s}
+.rfr:hover svg{transform:rotate(90deg)}
+.rfr.spin svg{animation:rfrspin .8s linear infinite}
+.rfr.spin{pointer-events:none;opacity:.85}
+@keyframes rfrspin{to{transform:rotate(360deg)}}
+</style></head><body>
+
+<header><div class="hd">
+ <div class="logo">M</div>
+ <h1>My<span>Test</span>Server</h1>
+ <div class="sp"></div>
+ <button id="theme" type="button">🌙 Gara</button>
+ <div class="pill" id="stat"><span class="dot"></span><span id="stx">Baglanylmady</span></div>
+ <button type="button" id="rfr" class="rfr" aria-label="Täzele" title="Täzele"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+</div></header>
+
+<main>
+ <section id="lock" class="card" hidden>
+  <div class="ic">🔒</div>
+  <h2>Serwer goragy</h2>
+  <div class="mut">Bu serwer diňe mugallym üçin. Gorag kodyny giriziň.</div>
+  <input id="pw" type="password" placeholder="Gorag kody" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button type="button" id="peye" style="margin:0 0 10px">👁 Kody görkez</button>
+<button class="p" id="unlock">🔓 Aç</button>
+  <div id="lerr"></div>
+ </section>
+
+ <section id="setup" class="card" hidden>
+  <div class="ic">🖥️</div>
+  <h2>Mugallym we serwer</h2>
+  <div class="mut">Ady-familiýaňyz talyplaryň MyTestXPro-synda görner. Aşakdaky serwer kodyny talyplar MyTestXPro-nyň baş sahypasyndaky «Mugallymlarym» bölüminde ýazarlar. Kod parol ýaly: başgalar bilmesin (latyn harplar we sanlar, iň az 6). Isleseňiz, 🔐 düwmesi bilen gorag kodyny goýup bilersiňiz.</div>
+  <input id="tn" class="tf" placeholder="Ady we familiýaňyz" autocomplete="off">
+  <input id="ts" class="tf" placeholder="Okadýan dersiňiz (hökman däl)" autocomplete="off">
+  <input id="code" placeholder="kod" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="p" id="go">▶ Serweri işlet</button>
+  <div id="serr"></div>
+ </section>
+
+
+ <div id="app" hidden>
+  <div class="card tch"><div class="k"><span class="mut">👨‍🏫 Mugallym</span><b id="tname"></b><span class="mut" id="tsubj"></span></div><button id="tpw" aria-label="Gorag kody" title="Hususy gorag kody">🔐</button><button id="tedit" aria-label="Üýtget" title="Ady / dersi üýtget">✏️</button></div>
+  <div class="card code">
+   <div class="k"><span class="mut">Talyplar üçin serwer kody</span><b class="v" id="shown"></b></div>
+   <button id="cp">📋 Göçür</button>
+  </div>
+
+  <div id="v1">
+   <div class="hint">📊 <b>Netijeler:</b> talyplaryň tamamlan synaglarynyň netijeleri. Ady, topary ýa-da synagy boýunça gözläp bilersiňiz.</div>
+   <div class="stats">
+    <div class="st"><b id="s1">0</b><span>Netije</span></div>
+    <div class="st"><b id="s2">–</b><span>Ortaça baha</span></div>
+    <div class="st"><b id="s3">–</b><span>Ortaça %</span></div>
+   </div>
+   <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Gözleg (ady)…" autocomplete="off">
+    <div class="row2"><select id="fg"></select><select id="ft"></select></div>
+   </div>
+   <div class="acts">
+    <button id="csv">⬇️ CSV</button>
+    <button class="p" id="exp1">📤 Eksport (Word / Excel)</button>
+    <button class="d" id="clr">🗑 Hemmesini arassala</button>
+   </div>
+   <div id="rows"></div>
+   <button class="more" id="more" hidden>Ýene görkez</button>
+  </div>
+
+  <div id="v2" hidden>
+   <div class="hint">📢 <b>Habarlar:</b> ähli talyplara ýa-da diňe bir topara habar iberiň. Talyplar ony MyTestXPro-da görer.</div>
+   <div class="card"><b>📢 Täze duýduryş</b>
+    <div class="form" style="margin-top:10px">
+     <input id="at" placeholder="Sözbaşy">
+     <select id="agr"></select>
+      <select id="ato"><option value="">👥 Talyp saýlanmadyk (topar boýunça)</option></select>
+      <input id="ag" type="hidden" placeholder="Topar (boş = hemmesine; birnäçe: 24-NG-1, 24-NG-2)">
+     <textarea id="ax" rows="4" placeholder="Duýduryşyň teksti"></textarea>
+     <button class="p" id="send">📢 Iber</button>
+    </div>
+   </div>
+   <div id="anns"></div>
+  </div>
+  <div id="v3" hidden>
+   <div class="hint">👥 <b>Talyplar:</b> ilki toparyňyzy saýlaň, şonda şol toparyň talyplary görner. Talyby şu ýerde petikläp ýa-da petigini açyp bilersiňiz.</div>
+   <div class="stats">
+    <div class="st"><b id="u1">0</b><span>Talyp</span></div>
+    <div class="st"><b id="u2">0</b><span>Işjeň (5 min)</span></div>
+    <div class="st" hidden><b id="u3">0</b></div>
+   </div>
+   <div id="ugrid"></div>
+   <div id="uview" hidden>
+    <button id="uback" style="margin-bottom:10px">‹ Toparlara gaýt</button>
+    <div class="sec" id="utitle" style="margin-top:0"></div>
+    <div class="filters"><input id="uq" type="search" placeholder="🔍 Talyp (ady)…" autocomplete="off"></div>
+    <div id="urows"></div>
+   </div>
+  </div>
+  <div id="v4" hidden>
+   <div class="card">
+    <div class="mut" style="margin-bottom:10px">Test (.xml) ýükläň. Talyplar ony MyTestXPro-nyň baş sahypasynda «Mugallymyň synaglary» bölüminden ýükläp alarlar.</div>
+    <div class="up" id="tdrop">🗂️ XML faýlyny saýlaň<input type="file" id="tfile" accept=".xml,text/xml" hidden></div>
+    <div id="tprog" class="mut" style="margin-top:10px"></div>
+   </div>
+   <div class="filters"><select id="tgf"></select></div>
+   <div id="trows"></div>
+   <div class="mut" style="margin-top:10px">ℹ️ Test ýerleşdirilenden soň 12 sagat tizlikli serwerlerde durýar. Serwer açyk wagty awtomatiki täzelenýär. Talyp ýükläp alandan soň test onuň telefonynda galýar. Testler serweriň öz içinde saklanýar — 👁 bilen soraglary görüp bilersiňiz.</div>
+  </div>
+  <div id="v5" hidden>
+   <div class="hint">📅 <b>Hasabat:</b> aý ýa-da ähli wagt boýunça toparlaryň ýetişigi, iň oňat we iň pes talyplar. Aşakdaky düwme bilen Word ýa-da Excel faýl alyp bilersiňiz.</div>
+   <div class="card" style="display:flex;gap:8px;align-items:center">
+    <button id="mprev" aria-label="Öňki aý">‹</button><input id="mon" type="month"><button id="mnext" aria-label="Indiki aý">›</button>
+   </div>
+   <div class="row2" style="margin-top:10px">
+    <select id="mper"><option value="m">Saýlanan aý</option><option value="a">Ähli wagt</option></select>
+    <select id="mcrs"><option value="0">Ähli toparlar</option><option value="1">101–118</option><option value="2">201–218</option><option value="3">301–318</option></select>
+   </div>
+   <div class="acts" style="margin-top:10px;grid-template-columns:1fr"><button class="p" id="mexp">📤 Eksport (Word / Excel)</button></div>
+   <div class="sec">📈 Umumy ýetişik</div>
+   <div id="msum"></div>
+   <div class="sec">📊 Toparlar boýunça ýetişik</div>
+   <div id="mbars"></div>
+   <div id="mgrp"></div>
+  </div>
+ </div>
+</main>
+
+<nav>
+ <div class="tabs t5" id="tabs" hidden>
+  <button class="tab on" data-t="1"><span class="e">📊</span>Netijeler</button>
+  <button class="tab" data-t="2"><span class="e">📢</span>Habarlar</button>
+  <button class="tab" data-t="3"><span class="e">👥</span>Talyplar</button>
+  <button class="tab" data-t="4"><span class="e">📚</span>Synaglar</button>
+  <button class="tab" data-t="5"><span class="e">📅</span>Hasabat</button>
+ </div>
+ <footer>Programmany düzen: <b>Hezretaly Meretgulyyew</b></footer>
+</nav>
+<div id="toast"></div>
+
+<script>
+/* ===== Aşgabat wagty (UTC+5) ===== */
+function tmISO(d){d=d||new Date();return new Date(d.getTime()+5*3600000).toISOString().slice(0,-1)+'+05:00';}
+function tmDay(d){return tmISO(d).slice(0,10);}
+function tmFmt(x){if(!x)return '';var d=new Date(x);if(isNaN(d.getTime()))return String(x).replace('T',' ').slice(0,16);var s=tmISO(d);return s.slice(0,10)+' '+s.slice(11,16);}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let R=jget('mts_results',[]),A=jget('mts_ann',[]),online=false,code='',ids=new Set(R.map(r=>r.id));
+const CRS={1:'101–118',2:'201–218',3:'301–318'};
+const GRP=[];[101,201,301].forEach(b=>{for(let i=0;i<18;i++)GRP.push(b+i);});
+const gNum=raw=>{const m=String(raw||'').match(/[123]\d{2}/g)||[];for(const x of m){if(GRP.includes(+x))return +x;}return 0;};
+const gRange=a=>{a=[...a].sort((x,y)=>x-y);const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+'-'+a[j]:String(a[i]));i=j+1;}return o.join(',');};
+const GATE="2c6idjfdcur";
+const H=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);};
+let catN=0,TT=jget('mts_tests',[]),U=jget('mts_users',{}),TEACH=jget('mts_teacher',null),fails=0;
+let page=1,dirty=true,raf=0,saveT=0,qT=0,toastT=0;
+const PAGE=40;
+/* VPN-syz işlemek üçin: birnäçe relay serwer bir wagtyň özünde ulanylýar. Haýsy biri açyk bolsa, şol işleýär. */
+const DEF_RELAYS=['https://ntfy.sh/','https://ntfy.envs.net/','https://ntfy.4d2.org/','http://ntfy.sh/','http://ntfy.envs.net/','http://ntfy.4d2.org/'];
+const normRelay=u=>{u=String(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'')+'/';};
+let CUSTOM=[];
+let RELAYS=[];
+function buildRelays(){RELAYS=[...new Set([...CUSTOM,...DEF_RELAYS])];}
+buildRelays();
+let ES={},PT={},UP={},LAST={};
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200);}
+function saveR(){clearTimeout(saveT);saveT=setTimeout(()=>jset('mts_results',R),300);}
+function tab(n){$('v1').hidden=n!=1;$('v2').hidden=n!=2;$('v3').hidden=n!=3;$('v4').hidden=n!=4;$('v5').hidden=n!=5;if(n==3)renderUsers();if(n==4)renderTests();if(n==5)renderMonth();document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==n));scrollTo({top:0});}
+function setStat(){const n=Object.values(UP).filter(Boolean).length;online=n>0;$('stat').classList.toggle('on',online);$('stx').textContent=online?'Serwer işleýär ('+n+')':'Baglanyşyk gözlenýär…';}
+function randCode(){const c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint8Array(8);crypto.getRandomValues(a);let s='';for(const x of a)s+=c[x%c.length];return s;}
+
+function startServer(){
+ const tn=$('tn').value.trim().replace(/\s+/g,' '),ts=$('ts').value.trim().replace(/\s+/g,' ');
+ code=$('code').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+ if(tn.length<3){$('serr').textContent='Ady we familiýaňyzy ýazyň.';return;}
+ 
+ if(code.length<6){$('serr').textContent='Kod iň az 6 simwol bolmaly (başgalar tapmasyn üçin uzyn ýazyň).';return;}
+ $('serr').textContent='';
+ TEACH={name:tn.slice(0,60),subject:ts.slice(0,60)};jset('mts_teacher',TEACH);
+ localStorage.setItem('mts_code',code);
+ $('setup').hidden=true;$('app').hidden=false;$('tabs').hidden=false;$('shown').textContent=code;
+ $('tname').textContent=TEACH.name;$('tsubj').textContent=TEACH.subject?'📚 '+TEACH.subject:'';
+ render();renderAnn();connect();publishAnn();
+}
+function closeAll(){Object.values(ES).forEach(e=>{try{e.close()}catch(x){}});Object.values(PT).forEach(clearInterval);ES={};PT={};UP={};LAST={};}
+const needAt={};
+function handleMsg(b,line){
+ try{const d=typeof line==='string'?JSON.parse(line):line;if(d.time)LAST[b]=Math.max(LAST[b]||0,d.time);if(d.event!=='message'||!d.message)return;onResult(JSON.parse(d.message));}catch(x){}
+}
+async function poll(b){
+ try{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  const r=await fetch(b+'mtx-'+code+'-r/json?poll=1&since='+(LAST[b]||'12h'),{cache:'no-store',signal:c.signal});clearTimeout(t);
+  if(!r.ok)throw 0;
+  (await r.text()).split('\n').forEach(l=>{if(l.trim())handleMsg(b,l);});
+  UP[b]=true;
+ }catch(e){UP[b]=false;}
+ setStat();
+}
+function startPoll(b){if(PT[b])return;poll(b);PT[b]=setInterval(()=>poll(b),8000);}
+function stopPoll(b){if(PT[b]){clearInterval(PT[b]);delete PT[b];}}
+function connect(){
+ closeAll();setStat();
+ const my=code;
+ RELAYS.forEach(b=>{
+  try{
+   const es=new EventSource(b+'mtx-'+code+'-r/sse?since=12h');ES[b]=es;
+   es.onopen=()=>{UP[b]=true;stopPoll(b);setStat();};
+   es.onerror=()=>{UP[b]=false;setStat();startPoll(b);};
+   es.onmessage=e=>handleMsg(b,e.data);
+  }catch(e){startPoll(b);}
+  /* SSE 7 sekuntda açylmasa (blok / gizlin kesmek), adaty so'rag (polling) usulyna geçýär */
+  setTimeout(()=>{if(code===my&&!UP[b])startPoll(b);},7000);
+ });
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!online)connect();});
+addEventListener('online',()=>{if(code){connect();publishAnn();}});
+
+const uKey=r=>r.uid?String(r.uid):('n:'+String(r.name||'').trim()+'|'+String(r.group||'').trim());
+function touchUser(r){
+ const k=uKey(r),u=U[k]||(U[k]={key:k,first:r.time||tmISO(),name:'',group:''});
+ if(String(r.name||'').trim())u.name=String(r.name).slice(0,100);
+ if(r.group!==undefined)u.group=String(r.group||'').slice(0,60);
+ if(r.dev&&typeof r.dev==='object')u.dev=[r.dev.m,r.dev.s,r.dev.l].map(x=>String(x||'').slice(0,50)).filter(Boolean).join(' · ');
+ const t=typeof r.time==='string'?r.time:tmISO();if(!u.last||t>u.last)u.last=t;
+ return u;
+}
+function onResult(r){
+ if(!r||r.app!=='MyTestXPro'||!r.id)return;
+ const id=String(r.id).slice(0,60);if(ids.has(id))return;ids.add(id);
+ if(r.type==='need'){const t=TT.find(x=>x.id===r.tid);if(t&&!pubBusy&&Date.now()-(needAt[t.id]||0)>60000){needAt[t.id]=Date.now();publishTest(t,true);}return;}
+ if(r.type==='hello'){touchUser(r);jset('mts_users',U);schedule();return;}
+ if(!String(r.name||'').trim())return;
+ const u=touchUser(r);jset('mts_users',U);
+ if(u.blocked){schedule();return;}
+ R.push({id,uid:String(r.uid||'').slice(0,40),name:String(r.name).slice(0,200),group:String(gNum(r.group)||String(r.group||'').slice(0,60)),test:String(r.test||'').slice(0,300),grade:r.grade,pct:r.pct,correct:r.correct,wrong:r.wrong,skipped:r.skipped,total:r.total,time:r.time,received:tmISO()});
+ dirty=true;saveR();schedule();
+}
+Object.values(U).forEach(u=>u.blocked=false);
+function publishAnn(){
+ if(!code)return Promise.resolve([]);
+ const enc=new TextEncoder();
+ let L=A.slice(),B=Object.values(U).filter(u=>u.blocked&&u.key[0]!=='n').map(u=>u.key),T=TT.slice(0,MAX_TESTS).map(t=>({i:t.id,t:String(t.title).slice(0,60),n:t.n,s:t.size,g:(t.g&&t.g.length&&t.g.length<GRP.length)?gRange(t.g):''}));
+ const mk=()=>JSON.stringify({list:L,teacher:TEACH,blocked:B,tests:T,t:Date.now()});
+ while(enc.encode(mk()).length>3800){if(L.length)L.pop();else if(T.length)T.pop();else if(B.length)B.pop();else break;}
+ const body=mk();catN=T.length;
+ return Promise.all(RELAYS.map(b=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  return fetch(b+'mtx-'+code+'-a',{method:'POST',body,signal:c.signal}).then(r=>{clearTimeout(t);return r.ok;}).catch(()=>false);
+ }));
+}
+const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;if(!(s>=0))return '—';if(s<60)return 'indi';if(s<3600)return Math.floor(s/60)+' min öň';if(s<86400)return Math.floor(s/3600)+' sag öň';return Math.floor(s/86400)+' gün öň';};
+let ugrp=null;
+function renderUsers(){
+ if(!$('ugrid'))return;
+ const all=Object.values(U),now=Date.now(),on=u=>u.last&&now-Date.parse(u.last)<300000;
+ $('u1').textContent=all.length;$('u2').textContent=all.filter(on).length;$('u3').textContent=all.filter(u=>u.blocked).length;
+ const cnt={},onl={},blk={};
+ all.forEach(u=>{const g=gNum(u.group);cnt[g]=(cnt[g]||0)+1;if(on(u))onl[g]=(onl[g]||0)+1;if(u.blocked)blk[g]=(blk[g]||0)+1;});
+ if(ugrp===null){
+  $('ugrid').hidden=false;$('uview').hidden=true;
+  const gb=g=>`<button class="gb ${cnt[g]?'has':''}" data-ug="${g}"><b>${g||'Başga'}</b><span>${cnt[g]?cnt[g]+' talyp':'talyp ýok'}</span>${onl[g]?'<i class="od"></i>':''}${blk[g]?'<small>⛔ '+blk[g]+'</small>':''}</button>`;
+  $('ugrid').innerHTML=[1,2,3].map(c=>`<div class="sec">Topar ${CRS[c]}</div><div class="ggrid">${GRP.filter(g=>Math.floor(g/100)===c).map(gb).join('')}</div>`).join('')+(cnt[0]?`<div class="sec">Toparsyz / başga</div><div class="ggrid">${gb(0)}</div>`:'');
+  return;
+ }
+ $('ugrid').hidden=true;$('uview').hidden=false;
+ const tc={};R.forEach(x=>{const k=uKey(x);tc[k]=(tc[k]||0)+1;});
+ const q=$('uq').value.trim().toLowerCase();
+ const inG=all.filter(u=>gNum(u.group)===ugrp);
+ $('utitle').textContent=(ugrp?'Topar '+ugrp:'Toparsyz / başga')+' · '+inG.length+' talyp'+(onl[ugrp]?' · '+onl[ugrp]+' onlaýn':'');
+ const L=inG.filter(u=>!q||(u.name||'').toLowerCase().includes(q)).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ $('urows').innerHTML=L.length?L.map((u,i)=>{
+  const o=on(u),n=tc[u.key]||0;
+  return `<div class="rc"><div class="gr ${u.blocked?'g2':(o?'g5':'')}">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><div class="nm">${esc(u.name||'(ady ýok)')}</div><div class="sb">${i+1}-nji · ${ugrp||'Başga'} topar</div><div class="chips"><span class="chip ${o?'ok':'t'}">${o?'● onlaýn':'○ '+esc(ago(u.last))}</span><span class="chip">📝 ${n} synag</span>${u.blocked?'<span class="chip bad">⛔ petiklenen</span>':''}</div></div></div>`;
+ }).join(''):'<div class="empty"><i>👥</i>Bu toparda talyp ýok.</div>';
+}
+function toggleBlock(k){
+ const u=U[k];if(!u)return;
+ if(!u.blocked&&!confirm((u.name||'Ulanyjy')+' petiklensinmi? Netijeleri kabul edilmez we programma petiklener.'))return;
+ u.blocked=!u.blocked;jset('mts_users',U);publishAnn();renderUsers();toast(u.blocked?'Petiklendi ⛔':'Petik açyldy ✓');
+}
+function fill(sel,vals,first){const cur=sel.value;sel.innerHTML='<option value="">'+first+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');sel.value=cur;}
+function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render();});}
+function filtered(){
+ const q=$('q').value.trim().toLowerCase(),g=$('fg').value,t=$('ft').value;
+ return R.filter(r=>(!g||r.group==g)&&(!t||r.test==t)&&(!q||(r.name||'').toLowerCase().includes(q))).sort((a,b)=>(b.received||'').localeCompare(a.received||''));
+}
+function card(r){
+ const g=Number(r.grade),cls=g>=4?'g5':(g<=2?'g2':'');
+ return `<div class="rc"><div class="gr ${cls}">${esc(r.grade)}</div><div><div class="nm">${esc(r.name)}</div><div class="sb">${esc(r.group||'—')} · ${esc(r.test||'—')}</div><div class="chips"><span class="chip">${esc(r.pct)}%</span><span class="chip ok">✓ ${esc(r.correct)}</span><span class="chip bad">✗ ${esc(r.wrong)}</span><span class="chip t">${esc(tmFmt(r.time))}</span></div></div><button class="d x" data-del="${esc(r.id)}" aria-label="Poz">✕</button></div>`;
+}
+function render(){
+ renderUsers();if(!$('v5').hidden)renderMonth();
+ if(dirty){fill($('fg'),[...new Set(R.map(r=>r.group))].filter(Boolean).sort(),'Ähli toparlar');fill($('ft'),[...new Set(R.map(r=>r.test))].filter(Boolean).sort(),'Ähli synaglar');dirty=false;}
+ const L=filtered(),n=L.length;
+ $('s1').textContent=n;
+ const gs=L.map(r=>Number(r.grade)).filter(x=>!isNaN(x)),ps=L.map(r=>parseFloat(r.pct)).filter(x=>!isNaN(x));
+ $('s2').textContent=gs.length?(gs.reduce((a,b)=>a+b,0)/gs.length).toFixed(1):'–';
+ $('s3').textContent=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length)+'%':'–';
+ const shown=L.slice(0,page*PAGE);
+ $('rows').innerHTML=shown.length?shown.map(card).join(''):`<div class="empty"><i>📭</i>${R.length?'Gözlegde netije tapylmady':'Heniz netije ýok. Talyplar synagy tamamlanda şu ýerde peýda bolar.'}</div>`;
+ $('more').hidden=n<=shown.length;$('more').textContent='Ýene görkez ('+(n-shown.length)+')';
+}
+function del(id){if(!confirm('Pozulsynmy?'))return;R=R.filter(x=>x.id!==id);ids.delete(id);dirty=true;saveR();render();}
+function clearAll(){if(!confirm('Ähli netijeler pozulsynmy?'))return;R=[];ids.clear();dirty=true;saveR();page=1;render();}
+function fillTo(){const g=$('agr'),e=$('ato');if(!g||document.activeElement===e||document.activeElement===g)return;
+ const all=Object.values(U).filter(u=>u.key&&u.key[0]!=='n'),gv=g.value,v=e.value;
+ const gs=[...new Set([...GRP.map(String),...all.map(u=>String(gNum(u.group)||'')).filter(Boolean)])].sort();
+ g.innerHTML='<option value="">1) Topar: ähli toparlar</option>'+gs.map(x=>`<option value="${esc(x)}">Topar ${esc(x)}</option>`).join('');g.value=gv;
+ const L=gv?all.filter(u=>String(gNum(u.group))===gv).sort((a,b)=>String(a.name).localeCompare(String(b.name))):[];
+ e.innerHTML=`<option value="">${gv?'2) Bütin topar ('+L.length+' talyp görünýär)':'2) Ilki topary saýlaň'}</option>`+L.map(u=>`<option value="${esc(u.key)}">${esc(u.name||'(ady ýok)')}</option>`).join('');e.value=v;e.disabled=!gv;
+ $('ag').value=gv;}
+document.addEventListener('change',e=>{if(e.target.id==='agr'){$('ag').value=e.target.value;$('ato').value='';e.target.blur();fillTo();}});
+setInterval(fillTo,3000);setTimeout(fillTo,500);
+function sendAnn(){
+ const t=$('at').value.trim(),x=$('ax').value.trim();if(!t&&!x){toast('Sözbaşy ýa-da tekst ýazyň');return;}
+ const a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:t,text:x,group:$('ato').value?'':$('ag').value.trim(),to:$('ato').value,toName:$('ato').value?$('ato').selectedOptions[0].textContent:'',time:tmISO()};
+ A.unshift(a);A=A.slice(0,50);jset('mts_ann',A);
+ publishAnn();
+ $('at').value=$('ax').value='';renderAnn();toast('Iberildi ✓');
+}
+function delAnn(id){if(!confirm('Duýduryş pozulsynmy?'))return;A=A.filter(a=>a.id!==id);jset('mts_ann',A);renderAnn();publishAnn();}
+function renderAnn(){
+ $('anns').innerHTML=A.map(a=>`<div class="card ann"><b>${esc(a.title)}</b><div class="m"><span class="chip">${esc(a.toName||a.group||'hemmesi')}</span><span class="chip t">${esc(tmFmt(a.time))}</span></div><div class="tx">${esc(a.text)}</div><button class="d" data-dela="${esc(a.id)}">🗑 Pozmak</button></div>`).join('')||'<div class="empty"><i>🔕</i>Duýduryş ýok</div>';
+}
+function exportCsv(){
+ const rows=[['Ady','Topar','Synag','Baha','Göterim (%)','Dogry','Ýalňyş','Wagty']].concat(R.slice().sort((a,b)=>(a.received||'').localeCompare(b.received||'')).map(r=>[r.name,r.group,r.test,r.grade,r.pct,r.correct,r.wrong,tmFmt(r.time)]));
+ const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=u;a.download='netijeler.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('CSV ýüklendi ✓');
+}
+
+/* events (delegation) */
+$('go').onclick=startServer;
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')startServer();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)tab(+b.dataset.t);});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)del(b.dataset.del);});
+$('anns').addEventListener('click',e=>{const b=e.target.closest('[data-dela]');if(b)delAnn(b.dataset.dela);});
+$('q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{page=1;render();},150);});
+$('fg').onchange=$('ft').onchange=()=>{page=1;render();};
+$('more').onclick=()=>{page++;render();};
+$('csv').onclick=exportCsv;$('clr').onclick=clearAll;$('send').onclick=sendAnn;
+$('cp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Kod göçürildi ✓')).catch(()=>toast(code));};
+
+
+/* ===== Synaglar: mugallym test ýükleýär, talyplar serwerden alýar ===== */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MAX_FILE=40*1024*1024,MAX_Q=1000,CHUNK=3950,MAX_CHUNKS=500,MAX_TESTS=30;
+async function gz(str){
+ const bytes=new TextEncoder().encode(str);
+ if(window.CompressionStream){const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(bytes);w.close();return {z:1,u8:new Uint8Array(await new Response(cs.readable).arrayBuffer())};}
+ return {z:0,u8:bytes};
+}
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+/* Testler serweriň öz içinde (IndexedDB) saklanýar: ýer köp, localStorage-yň 5 MB çägi ýok */
+const IDB=(()=>{let p;const op=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('mts_db',1);r.onupgradeneeded=()=>r.result.createObjectStore('tests');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+ const tx=(m,f)=>op().then(db=>new Promise((res,rej)=>{const t=db.transaction('tests',m),q=f(t.objectStore('tests'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);}));
+ return {ok:!!window.indexedDB,put:(k,v)=>tx('readwrite',s=>s.put(v,k)),get:k=>tx('readonly',s=>s.get(k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
+const saveTT=()=>{try{localStorage.setItem('mts_tests',JSON.stringify(IDB.ok?TT.map(({chunks,...m})=>m):TT));return true}catch(e){return false}};
+async function loadChunks(t){if(t.chunks&&t.chunks.length)return t.chunks;try{t.chunks=await IDB.get(t.id)||[];}catch(e){t.chunks=[];}return t.chunks;}
+const ttReady=(async()=>{if(!IDB.ok)return;let mig=false;for(const t of TT){if(t.chunks&&t.chunks.length){try{await IDB.put(t.id,t.chunks);mig=true;}catch(e){}}else await loadChunks(t);}if(mig)saveTT();})();
+let pubBusy=false;
+/* Relaý: ntfy her IP-den 5 sekuntda 1 habar kabul edýär. http/https şol bir serwer — diňe bir gezek ugradylýar.
+   Ugradylan bölekler ýatda saklanýar: kesilse, galan ýerinden dowam edýär. */
+const HOSTS=()=>{const m=new Map();for(const b of RELAYS){const h=b.replace(/^https?:\/\//,'');if(!m.has(h))m.set(h,[]);m.get(h)[/^https/i.test(b)?'unshift':'push'](b);}return [...m.entries()];};
+const sentMax=t=>Math.max(0,...Object.values(t.sent||{}));
+/* Faýl görnüşi: test bir bitin faýl hökmünde (bölek-bölek däl) ntfy-a ýüklenýär. Ýer ýetmese ýa-da ýalňyşsa false gaýtarýar, şonda bölek usuly ulanylýar. */
+async function publishFile(t){
+ let u8;
+ try{const bin=atob((await loadChunks(t)).join(''));u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);}catch(e){return false;}
+ const topic='mtx-'+code+'-f-'+t.id;
+ const done=await Promise.all(HOSTS().map(async([h,bases])=>{
+  for(const b of bases){
+   try{
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000);
+    const r=await fetch(b+topic,{method:'PUT',body:u8,headers:{'X-Filename':'t-'+t.id+'.bin','X-Message':'tfile z='+(t.z?1:0)},signal:c.signal});
+    clearTimeout(tm);
+    if(r.ok)return true;
+   }catch(e){}
+  }
+  return false;
+ }));
+ return done.includes(true);
+}
+async function publishTest(t,force){
+ if(pubBusy){toast('Başga test ugradylýar, garaşyň');return;}
+ if(!(await loadChunks(t)).length){$('tprog').textContent='⚠️ «'+t.title+'» serwerde tapylmady. Täzeden import ediň.';return;}
+ pubBusy=true;const N=t.chunks.length,topic='mtx-'+code+'-d-'+t.id,HS=HOSTS(),now=Date.now();
+ if(await publishFile(t)&&N>40){pubBusy=false;t.pub=Date.now();t.mode='f';saveTT();renderTests();$('tprog').textContent='✅ «'+t.title+'» faýl görnüşinde ýerleşdi. Talyplar indi ýükläp biler.';return;}
+ t.mode='c';
+ if(force||!t.ps||now-t.ps>10*3600e3||(t.pub&&now-t.pub>9*3600e3)){t.ps=now;t.sent={};t.pub=0;}
+ t.sent=t.sent||{};let limit=false;
+ const prog=()=>{const b=sentMax(t),left=N-b;$('tprog').textContent='⏳ «'+t.title+'»: '+b+'/'+N+' bölek'+(left>12?' · ~'+Math.ceil(left*5.3/60)+' min galdy. Serweri ýapmaň.':'');};prog();
+ await Promise.all(HS.map(async([h,bases])=>{
+  let bi=0,gap=0,net=0,q=0;
+  for(let n=t.sent[h]||0;n<N;){
+   if(gap)await sleep(gap);
+   const body=JSON.stringify({k:'tc',n,N,z:t.z,d:t.chunks[n]});
+   try{
+    const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);const r=await fetch(bases[bi]+topic,{method:'POST',body,signal:c.signal});clearTimeout(tm);
+    if(r.ok){n++;t.sent[h]=n;net=0;q=0;prog();if(n%10===0)saveTT();continue;}
+    if(r.status===429){if(++q>=30){limit=true;return;}gap=5300;await sleep(Math.max(6,+r.headers.get('Retry-After')||0)*1000);continue;}
+    if(r.status===413)return;
+    net++;
+   }catch(e){net++;bi=(bi+1)%bases.length;}
+   if(net>=6)return;await sleep(1500);
+  }
+ }));
+ pubBusy=false;const b=sentMax(t);
+ if(b>=N){t.pub=t.ps;$('tprog').textContent='✅ «'+t.title+'» ýerleşdi. Talyplar indi ýükläp biler.';}
+ else if(limit)$('tprog').textContent='⚠️ Relaýlaryň gündelik çägi doldy: '+b+'/'+N+' bölek ugradyldy. Serwer açyk dursa, galanyny özi dowam eder.';
+ else $('tprog').textContent='⚠️ '+b+'/'+N+' bölek ugradyldy. Internedi barlap «🔄» basyň — galan ýerinden dowam eder.';
+ saveTT();renderTests();
+}
+const gLabel=g=>(!g||!g.length||g.length>=GRP.length)?'Ähli toparlar':gRange(g);
+function saveBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+const safeName=x=>String(x||'fayl').replace(/[\\/:*?"<>|]+/g,'_').trim().slice(0,60)||'fayl';
+function fillTgf(){const v=$('tgf').value;$('tgf').innerHTML='<option value="">📚 Ähli synaglar (bir ýerde)</option>'+GRP.map(g=>`<option value="${g}">Topar ${g}</option>`).join('');$('tgf').value=v;}
+function renderTests(){
+ if(!$('trows'))return;
+ if(!$('tgf').options.length)fillTgf();
+ const f=+$('tgf').value||0,L=TT.filter(t=>!f||!t.g||!t.g.length||t.g.includes(f));
+ $('trows').innerHTML=`<div class="card mut">📊 ${TT.length}/${MAX_TESTS} test</div>`+(TT.length>catN&&catN>0?`<div class="card mut" style="color:var(--bad)">⚠️ Katalogda diňe ${catN} test sygdy; talyplar galanlaryny görmez. Köne testleri pozuň.</div>`:'')+
+ (L.length?L.map(t=>`<div class="card"><div class="nm">${esc(t.title)}</div><div class="chips"><span class="chip">👥 ${esc(gLabel(t.g))}</span>${t.q?`<span class="chip">${t.q} sorag</span>`:''}<span class="chip">${t.n} bölek</span><span class="chip">${Math.max(1,Math.round(t.size/1024))} KB</span><span class="chip ${t.pub?'ok':'bad'}">${t.pub?'✓ '+esc(ago(new Date(t.pub).toISOString())):sentMax(t)?'⏳ '+sentMax(t)+'/'+t.n:'ýerleşmedi'}</span></div><div class="acts" style="grid-template-columns:repeat(5,1fr);margin:10px 0 0"><button data-tview="${esc(t.id)}" aria-label="Gör">👁</button><button data-tgrp="${esc(t.id)}" aria-label="Toparlar">👥</button><button data-tdl="${esc(t.id)}" aria-label="Faýly ýükle">⬇️</button><button data-trep="${esc(t.id)}" aria-label="Täzeden ýaýla">🔄</button><button class="d" data-tdel="${esc(t.id)}" aria-label="Poz">🗑</button></div></div>`).join(''):'<div class="empty"><i>📚</i>'+(TT.length?'Bu topar üçin test ýok.':'Heniz test goşulmady.')+'</div>');
+}
+function pickGroups(init,title){
+ return new Promise(res=>{
+  const sel=new Set(init&&init.length?init:[]),ov=document.createElement('div');ov.className='ovl';
+  const draw=()=>{
+   ov.innerHTML=`<div class="card"><div class="nm" style="margin-bottom:4px">👥 ${esc(title||'Haýsy toparlar üçin?')}</div><div class="mut" style="margin-bottom:10px">Saýlanan toparlaryň talyplary bu synagy öz MyTestXPro-synda görer.</div>
+   <div class="acts" style="grid-template-columns:repeat(3,1fr)"><button data-q="1">101–118</button><button data-q="2">201–218</button><button data-q="3">301–318</button></div>
+   <div class="acts" style="grid-template-columns:1fr 1fr;margin-top:-4px"><button data-q="all">✅ Ählisi</button><button data-q="none">✖ Arassala</button></div>
+   ${[1,2,3].map(c=>`<div class="sec" style="margin:8px 0 6px">${CRS[c]}</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${GRP.filter(g=>Math.floor(g/100)===c).map(g=>`<button class="gchip ${sel.has(g)?'on':''}" data-g="${g}">${g}</button>`).join('')}</div>`).join('')}
+   <div class="acts" style="margin:14px 0 0"><button class="p" data-ok="1">Dowam et (${sel.size?sel.size:0})</button><button data-no="1">Ýatyr</button></div></div>`;
+  };
+  ov.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.g){const g=+b.dataset.g;sel.has(g)?sel.delete(g):sel.add(g);draw();}
+   else if(b.dataset.q){const q=b.dataset.q;if(q==='all')GRP.forEach(g=>sel.add(g));else if(q==='none')sel.clear();else GRP.filter(g=>Math.floor(g/100)===+q).forEach(g=>sel.add(g));draw();}
+   else if(b.dataset.ok){if(!sel.size){toast('Iň az bir topar saýlaň');return;}ov.remove();res(sel.size===GRP.length?[]:[...sel].sort((x,y)=>x-y));}
+   else if(b.dataset.no){ov.remove();res(null);}
+  });
+  draw();document.body.appendChild(ov);
+ });
+}
+$('tdrop').onclick=()=>$('tfile').click();
+$('tfile').onchange=async()=>{
+ const f=$('tfile').files[0];if(!f)return;$('tfile').value='';
+ if(TT.length>=MAX_TESTS){$('tprog').textContent='⚠️ Her mugallym iň köp '+MAX_TESTS+' test ýükläp biler. Täze test üçin köne testlerden birini pozuň.';return;}
+ if(f.size>MAX_FILE){$('tprog').textContent='⚠️ Faýl gaty uly ('+(f.size/1048576).toFixed(1)+' MB). Iň köp 40 MB.';return;}
+ const title=(await askTitle(f.name.replace(/\.xml$/i,''))||'').trim();if(!title)return;
+ const g=await pickGroups([],'Bu test haýsy toparlar üçin?');if(g===null)return;
+ try{
+  $('tprog').textContent='⏳ Taýýarlanýar…';
+  const txt=await f.text();
+  const dx=new DOMParser().parseFromString(txt,'text/xml');
+  if(dx.querySelector('parsererror')||!dx.querySelector('MyTestX')){$('tprog').textContent='⚠️ Bu MyTestX XML faýly däl.';return;}
+  const qn=dx.querySelectorAll('Groups > Group > Tasks > Task').length;
+  if(qn>MAX_Q){$('tprog').textContent='⚠️ Testde '+qn+' sorag bar, iň köp '+MAX_Q+'. Testi iki bölege bölüň.';return;}
+  const {z,u8}=await gz(txt),b=b64(u8),CH=CHUNK,chunks=[];
+  for(let i=0;i<b.length;i+=CH)chunks.push(b.slice(i,i+CH));
+  if(chunks.length>MAX_CHUNKS){$('tprog').textContent='⚠️ Test relaý üçin gaty agyr: faýl '+(f.size/1048576).toFixed(1)+' MB, gysylandan '+(u8.length/1024).toFixed(0)+' KB ('+chunks.length+' bölek, iň köp '+MAX_CHUNKS+'). Suratlary kiçeldiň ýa-da testi bölüň.';return;}
+  const t={q:qn,id:Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),title:title.slice(0,80),n:chunks.length,z,size:u8.length,t:Date.now(),pub:0,g,chunks};
+  if(IDB.ok){try{await IDB.put(t.id,chunks);}catch(e){$('tprog').textContent='⚠️ Telefonda ýer ýetmedi. Köne testleri pozuň.';return;}}
+  TT.unshift(t);
+  if(!saveTT()){TT.shift();if(IDB.ok)IDB.del(t.id).catch(()=>{});$('tprog').textContent='⚠️ Telefonda ýer ýetmedi. Köne testleri pozuň.';return;}
+  renderTests();publishAnn();await publishTest(t);
+ }catch(e){$('tprog').textContent='⚠️ Faýl okalmady.';}
+};
+function askTitle(def){
+ return new Promise(res=>{const ov=document.createElement('div');ov.className='ovl';
+  ov.innerHTML=`<div class="card"><div class="nm" style="margin-bottom:8px">📝 Synagyň ady</div><input id="ttin" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line,#888);background:transparent;color:inherit;font:inherit" maxlength="80"><div class="acts" style="margin:12px 0 0"><button class="p" data-ok="1">Dowam et</button><button data-no="1">Ýatyr</button></div></div>`;
+  document.body.appendChild(ov);const i=ov.querySelector('#ttin');i.value=def;i.focus();
+  const done=v=>{ov.remove();res(v);};
+  i.onkeydown=e=>{if(e.key==='Enter')done(i.value);};
+  ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;done(b.dataset.ok?i.value:null);};
+ });
+}
+async function getXml(t){
+ const bin=atob((await loadChunks(t)).join('')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ if(!t.z)return new TextDecoder().decode(u);
+ const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u);w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+}
+/* MyTestX FormattedText (TRichView RVF): tekst + PNG/JPEG suratlar */
+function rvf(b){
+ if(!b)return '';let s;try{s=atob(b.replace(/\s+/g,''));}catch(e){return '';}
+ const L=s.split('\r\n'),hx=x=>{const a=[];for(let i=0;i+1<x.length;i+=2)a.push(parseInt(x.substr(i,2),16));return a;};let h='',i=0;
+ while(i<L.length){const m=L[i++].match(/^(-?\d+) (\d+) (-?\d+)/);if(!m)continue;const st=+m[1],n=+m[2];if(st===-8)continue;
+  const ln=L.slice(i,i+n);i+=n;if(+m[3]>=0&&h)h+='<br>';
+  if(st>=0){const x=ln.join('');if(/^([0-9A-F]{4})*$/.test(x)){const a=hx(x);let t='';for(let k=0;k<a.length;k+=2)t+=String.fromCharCode(a[k]|a[k+1]<<8);h+=esc(t);}else h+=esc(x);}
+  else if(st===-3){const cl=ln[1]||'',d=ln[ln.length-1]||'',mt=/Png/.test(cl)?'png':/JPEG|Jpg/i.test(cl)?'jpeg':/Gif/.test(cl)?'gif':/Bitmap/.test(cl)?'bmp':'';
+   h+=mt&&/^[0-9A-F]+$/.test(d)?'<img style="vertical-align:middle;max-width:100%;background:#fff;border-radius:4px" src="data:image/'+mt+';base64,'+btoa(String.fromCharCode.apply(null,hx(d)))+'">':'<i>[surat]</i>';}
+ }
+ return h;
+}
+async function viewTest(t){
+ const ov=document.createElement('div');ov.className='ovl';ov.innerHTML='<div class="card"><div class="mut">⏳ Açylýar…</div></div>';document.body.appendChild(ov);
+ ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))ov.remove();};
+ try{
+  const dx=new DOMParser().parseFromString(await getXml(t),'text/xml'),Q=[...dx.querySelectorAll('Task')];
+  const tx=e=>{if(!e)return '';const f=e.querySelector('FormattedText'),r=f&&rvf(f.textContent);return r||esc((e.querySelector('PlainText')||{}).textContent||'');};
+  ov.firstChild.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div class="nm">📖 ${esc(t.title)} · ${Q.length} sorag</div><button data-x="1" aria-label="Ýap">✕</button></div>`+
+   Q.map((q,k)=>`<div style="padding:10px 0;border-top:1px solid rgba(128,128,128,.25)"><div style="font-weight:700;margin-bottom:6px">${k+1}. ${tx(q.querySelector('QuestionText'))}</div>${[...q.querySelectorAll('Variants > *')].map(v=>{const ok=/true/i.test(v.getAttribute('CorrectAnswer')||'');return `<div style="padding:4px 8px;margin:3px 0;border-radius:8px;${ok?'background:rgba(40,180,90,.18);font-weight:700':''}">${ok?'✓ ':'○ '}${tx(v)}</div>`;}).join('')}</div>`).join('');
+ }catch(e){ov.firstChild.innerHTML='<div class="mut">⚠️ Test açylmady.</div><button data-x="1">Ýap</button>';}
+}
+async function dlTest(t){
+ try{
+  const txt=await getXml(t);
+  saveBlob(new Blob([txt],{type:'text/xml'}),safeName(t.title)+'.xml');toast('Faýl ýüklendi ✓');
+ }catch(e){toast('Faýl dikeldilmedi');}
+}
+$('tgf').onchange=renderTests;
+$('trows').addEventListener('click',async e=>{
+ const vw=e.target.closest('[data-tview]');if(vw){const t=TT.find(x=>x.id===vw.dataset.tview);if(t)viewTest(t);return;}
+ const r=e.target.closest('[data-trep]'),d=e.target.closest('[data-tdel]'),g=e.target.closest('[data-tgrp]'),dl=e.target.closest('[data-tdl]');
+ if(r){const t=TT.find(x=>x.id===r.dataset.trep);if(t)publishTest(t,!!t.pub);}
+ if(dl){const t=TT.find(x=>x.id===dl.dataset.tdl);if(t)dlTest(t);}
+ if(g){const t=TT.find(x=>x.id===g.dataset.tgrp);if(t){const ng=await pickGroups(t.g,'«'+t.title+'» — toparlar');if(ng){t.g=ng;saveTT();renderTests();publishAnn();toast('Toparlar täzelendi ✓');}}}
+ if(d){const t=TT.find(x=>x.id===d.dataset.tdel);if(t&&confirm('«'+t.title+'» testi serwerden aýrylsynmy?')){TT=TT.filter(x=>x!==t);if(IDB.ok)IDB.del(t.id).catch(()=>{});saveTT();renderTests();publishAnn();toast('Aýryldy');}}
+});
+async function autoRepub(){
+ if(!code||pubBusy)return;await ttReady;
+ for(const t of TT){if(!t.pub||Date.now()-t.pub>(t.mode==='f'?2:9)*3600e3){await publishTest(t);}}
+}
+setInterval(autoRepub,900000);
+$('rfr').onclick=async()=>{if(!code){toast('Serwer kody ýok');return;}if(pubBusy){toast('Test ugradylýar, garaşyň');return;}const rb=$('rfr');rb.classList.add('spin');toast('Täzelenýär…');try{await publishAnn();for(const t of TT)await publishTest(t,true);render();renderUsers();renderTests();fillTo();toast('Täzelendi ✓');}finally{rb.classList.remove('spin');}};setTimeout(autoRepub,8000);
+
+/* ===== Hasabat: toparlar (101–118, 201–218, 301–318), ýetişik, iň oňat / iň pes talyplar ===== */
+const pad2=n=>String(n).padStart(2,'0'),r1=x=>Math.round(x*10)/10;
+const MONS=['Ýanwar','Fewral','Mart','Aprel','Maý','Iýun','Iýul','Awgust','Sentýabr','Oktýabr','Noýabr','Dekabr'];
+let mmon=tmDay().slice(0,7),mgrp=-1,mper='m',mcrs=0;
+const rowYM=r=>{const d=new Date(r.time||r.received);return isNaN(d)?'':tmDay(d).slice(0,7);};
+const monLabel=ym=>{const [y,m]=ym.split('-');return MONS[(+m||1)-1]+' '+y;};
+const pcol=v=>v>=85?'var(--ok)':v>=60?'var(--mid)':'var(--bad)';
+const crsOf=r=>Math.floor(gNum(r.group)/100);
+function aggRows(rows){
+ const st={};let n=0,ps=0,pn=0,gs=0,gn=0,ok=0,bad=0;
+ rows.forEach(r=>{n++;const p=parseFloat(r.pct),g=Number(r.grade),c=Number(r.correct)||0,w=Number(r.wrong)||0;
+  if(!isNaN(p)){ps+=p;pn++;}if(!isNaN(g)){gs+=g;gn++;}ok+=c;bad+=w;
+  const k=uKey(r),s=st[k]||(st[k]={name:r.name,group:gNum(r.group),n:0,ps:0,pn:0,gs:0,gn:0,ok:0,bad:0});
+  s.n++;if(!isNaN(p)){s.ps+=p;s.pn++;}if(!isNaN(g)){s.gs+=g;s.gn++;}s.ok+=c;s.bad+=w;});
+ const list=Object.values(st).map(s=>({...s,pct:s.pn?s.ps/s.pn:NaN,grade:s.gn?s.gs/s.gn:NaN}));
+ return {n,students:list.length,pct:pn?ps/pn:NaN,grade:gn?gs/gn:NaN,ok,bad,list};
+}
+const rankCmp=(x,y)=>(isNaN(y.pct)?-1:y.pct)-(isNaN(x.pct)?-1:x.pct)||(isNaN(y.grade)?0:y.grade)-(isNaN(x.grade)?0:x.grade)||String(x.name).localeCompare(String(y.name));
+const perRows=(per,ym)=>R.filter(r=>per==='a'||rowYM(r)===ym);
+const fmtP=x=>isNaN(x)?'–':Math.round(x)+'%',fmtG=x=>isNaN(x)?'–':x.toFixed(1);
+const statsHtml=a=>`<div class="stats"><div class="st"><b>${a.n}</b><span>Netije</span></div><div class="st"><b>${a.students}</b><span>Talyp</span></div><div class="st"><b style="color:${isNaN(a.pct)?'var(--mut)':pcol(a.pct)}">${fmtP(a.pct)}</b><span>Ort. %</span></div></div><div class="stats"><div class="st"><b>${fmtG(a.grade)}</b><span>Ort. baha</span></div><div class="st"><b style="color:var(--ok)">${a.ok}</b><span>Dogry</span></div><div class="st"><b style="color:var(--bad)">${a.bad}</b><span>Ýalňyş</span></div></div>`;
+function splitExtremes(L){
+ const nt=Math.min(3,L.length),top=L.slice(0,nt),bot=L.length>3?L.slice(-Math.min(3,L.length-3)).reverse():[];
+ return {top,bot};
+}
+function groupDetail(g,rs){
+ const nm=g?('Topar '+g):'Başga toparlar';
+ if(!rs.length)return `<div class="sec">👥 ${esc(nm)}</div><div class="empty"><i>📭</i>Bu toparda netije ýok.</div>`;
+ const a=aggRows(rs),L=a.list.slice().sort(rankCmp),{top,bot}=splitExtremes(L),med=['🥇','🥈','🥉'];
+ const row=(s,md)=>`<div class="mrow"><div class="md">${md}</div><div class="n">${esc(s.name)}<small>${s.n} test · baha ⌀ ${fmtG(s.grade)} · ✓${s.ok} ✗${s.bad}</small></div><span class="chip" style="color:${pcol(s.pct)};font-weight:800">${fmtP(s.pct)}</span></div>`;
+ const T=new Set(top),B=new Set(bot);
+ return `<div class="sec" style="font-size:16px">👥 ${esc(nm)} — umumy ýetişik</div>${statsHtml(a)}
+ <div class="sec">🏆 Iň oňat talyplar</div>${top.map((s,i)=>row(s,med[i])).join('')}
+ ${bot.length?`<div class="sec">⚠️ Iň pes talyplar</div>${bot.map(s=>row(s,'🔻')).join('')}`:''}
+ <div class="sec">📋 Talyplaryň sanawy</div><div class="tw"><table class="tb"><thead><tr><th class="c">№</th><th class="c">Topar</th><th>Ady familiýasy</th><th class="c">Baha</th><th class="c">%</th><th class="c">Dogry</th><th class="c">Ýalňyş</th></tr></thead><tbody>${L.map((s,i)=>`<tr class="${T.has(s)?'top':B.has(s)?'bot':''}"><td class="c">${i+1}</td><td class="c">${g||'–'}</td><td class="nmc">${esc(s.name)}</td><td class="c">${fmtG(s.grade)}</td><td class="c">${fmtP(s.pct)}</td><td class="c">${s.ok}</td><td class="c">${s.bad}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderMonth(){
+ if(!$('mon'))return;
+ $('mon').value=mmon;$('mon').disabled=mper==='a';$('mper').value=mper;$('mcrs').value=String(mcrs);
+ const base=perRows(mper,mmon),rows=base.filter(r=>!mcrs||crsOf(r)===mcrs),A=aggRows(rows);
+ const cc=[1,2,3].map(c=>{const a=aggRows(base.filter(r=>crsOf(r)===c));return `<div class="st"><b style="color:${isNaN(a.pct)?'var(--mut)':pcol(a.pct)}">${fmtP(a.pct)}</b><span>${CRS[c]}<br>baha ${fmtG(a.grade)} · ${a.students} talyp</span></div>`;}).join('');
+ $('msum').innerHTML=`<div class="mut" style="margin-bottom:6px">${mper==='a'?'Ähli wagt':monLabel(mmon)} · ${mcrs?CRS[mcrs]:'ähli toparlar'}</div>${statsHtml(A)}<div class="sec" style="margin-top:10px">Toparlar aralygy boýunça umumy ýetişik</div><div class="stats">${cc}</div>`;
+ const by={};rows.forEach(r=>{const g=gNum(r.group);(by[g]||(by[g]=[])).push(r);});
+ const glist=(mcrs?GRP.filter(g=>Math.floor(g/100)===mcrs):GRP.slice());if(by[0])glist.push(0);
+ if(!glist.some(g=>g===mgrp))mgrp=(glist.find(g=>by[g])??glist[0]);
+ $('mbars').innerHTML=glist.map(g=>{const rs=by[g]||[],a=aggRows(rs),has=rs.length>0;
+  return `<div class="bar ${g===mgrp?'on':''}" style="${has?'':'opacity:.55'}" data-g="${g}"><div class="bn">${g||'Başga'}<small style="display:block;color:var(--mut);font-weight:400">${has?'⌀ '+fmtG(a.grade):'–'}</small></div><div class="tr"><i style="width:${has?Math.max(3,Math.min(100,a.pct)):0}%;background:${has?pcol(a.pct):'transparent'}"></i></div><div class="pv">${has?fmtP(a.pct):'–'}</div></div>`;}).join('');
+ $('mgrp').innerHTML=groupDetail(mgrp,by[mgrp]||[]);
+}
+$('mbars').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){mgrp=+b.dataset.g;renderMonth();setTimeout(()=>$('mgrp').scrollIntoView({behavior:'smooth',block:'start'}),50);}});
+const shiftMon=d=>{const [y,m]=mmon.split('-').map(Number),n=new Date(y,m-1+d,1);mmon=n.getFullYear()+'-'+pad2(n.getMonth()+1);renderMonth();};
+$('mprev').onclick=()=>shiftMon(-1);$('mnext').onclick=()=>shiftMon(1);
+$('mper').onchange=()=>{mper=$('mper').value;renderMonth();};
+$('mcrs').onchange=()=>{mcrs=+$('mcrs').value;renderMonth();};
+$('mon').onchange=()=>{if(/^\d{4}-\d{2}$/.test($('mon').value)){mmon=$('mon').value;renderMonth();}};
+/* ===== Eksport: Word (.docx) we Excel (.xlsx) — kitaphanasyz, özümiz ZIP/XML ýazýarys ===== */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+const crc32=u8=>{let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const w16=(a,n)=>a.push(n&255,(n>>8)&255),w32=(a,n)=>a.push(n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255);
+ files.forEach(f=>{
+  const nm=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),sz=data.length;
+  const lh=[0x50,0x4b,3,4];w16(lh,20);w16(lh,0);w16(lh,0);w16(lh,0);w16(lh,33);w32(lh,crc);w32(lh,sz);w32(lh,sz);w16(lh,nm.length);w16(lh,0);
+  parts.push(new Uint8Array(lh),nm,data);
+  const ch=[0x50,0x4b,1,2];w16(ch,20);w16(ch,20);w16(ch,0);w16(ch,0);w16(ch,0);w16(ch,33);w32(ch,crc);w32(ch,sz);w32(ch,sz);w16(ch,nm.length);w16(ch,0);w16(ch,0);w16(ch,0);w16(ch,0);w32(ch,0);w32(ch,off);
+  cd.push(new Uint8Array(ch),nm);
+  off+=lh.length+nm.length+sz;
+ });
+ let cdSize=0;cd.forEach(x=>cdSize+=x.length);
+ const eo=[0x50,0x4b,5,6];w16(eo,0);w16(eo,0);w16(eo,files.length);w16(eo,files.length);w32(eo,cdSize);w32(eo,off);w16(eo,0);
+ return new Blob([...parts,...cd,new Uint8Array(eo)]);
+}
+const xe=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+/* tablisa: {title, head:[], types:['t'|'i'|'d'], rows:[[...]], cls:[ '', 'top','bot','tot' ], widths:[]} ; öýjük: primitiw ýa-da {v,t} */
+function xlsxBuild(book){
+ const SX=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'];
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF1F3A5F"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FF1F3A5F"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2F5E9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFBE4E2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFC9D4"/></left><right style="thin"><color rgb="FFBFC9D4"/></right><top style="thin"><color rgb="FFBFC9D4"/></top><bottom style="thin"><color rgb="FFBFC9D4"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="17"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="1" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="1" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="1" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="164" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const base={top:7,bot:10,tot:14,'':2};  // tekst stili; san: +1 (int), +2 (decimal)
+ const sheetsXml=book.sheets.map(sh=>{
+  let rows=[],r=0;const addRow=(cells,ht)=>{r++;rows.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:''}>`+cells.map((c,i)=>c==null?'':c.replace('@@',colL(i)+r)).join('')+'</row>');return r;};
+  const str=(s,st)=>`<c r="@@" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(s)}</t></is></c>`;
+  const num=(v,st)=>`<c r="@@" s="${st}"><v>${v}</v></c>`;
+  const blank=st=>`<c r="@@" s="${st}"/>`;
+  addRow([str(sh.title,5)],24);
+  if(sh.meta)addRow([str(sh.meta,0)]);
+  addRow([]);
+  let headRow=0,firstData=0,lastData=0;
+  sh.tables.forEach((tb,ti)=>{
+   if(tb.title){addRow([str(tb.title,13)],20);}
+   headRow=addRow(tb.head.map(h=>str(h,1)),32);
+   firstData=r+1;
+   tb.rows.forEach((row,ri)=>{
+    const cl=(tb.cls&&tb.cls[ri])||'',b=base[cl]!=null?base[cl]:2;
+    addRow(row.map((cell,ci)=>{
+     let v=cell,t=tb.types[ci]||'t';if(cell&&typeof cell==='object'){v=cell.v;t=cell.t||t;}
+     if(v===''||v==null||(typeof v==='number'&&isNaN(v)))return blank(b);
+     if(typeof v==='number'&&t!=='t'){return num(t==='d'?Math.round(v*10)/10:Math.round(v),t==='d'?b+2:b+1);}
+     return str(v,t==='t'?b:b+ (0)); }));
+   });
+   lastData=r;
+   if(ti<sh.tables.length-1)addRow([]);
+  });
+  const nCols=Math.max(...sh.tables.map(t=>t.head.length));
+  const widths=sh.widths||[];
+  const cols=`<cols>${Array.from({length:nCols},(_,i)=>`<col min="${i+1}" max="${i+1}" width="${widths[i]||16}" customWidth="1"/>`).join('')}</cols>`;
+  const single=sh.tables.length===1;
+  const pane=single?`<pane ySplit="${headRow}" topLeftCell="A${headRow+1}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>`:'';
+  const af=single&&lastData>=firstData?`<autoFilter ref="A${headRow}:${colL(nCols-1)}${lastData}"/>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"${single?'':''}>${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows.join('')}</sheetData>${af}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>`;
+ });
+ const names=book.sheets.map(s=>s.name.replace(/[\[\]:*?\/\\]/g,' ').slice(0,31));
+ const files=[
+  {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
+  {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+  {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n,i)=>`<sheet name="${xe(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+  {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${names.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'xl/styles.xml',data:styles},
+  ...sheetsXml.map((x,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:x}))
+ ];
+ return zipStore(files);
+}
+function docxBuild(doc){
+ const W=15398;
+ const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.sz||22}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+ const para=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.bf||0}" w:after="${o.af==null?80:o.af}"/>${o.al?`<w:jc w:val="${o.al}"/>`:''}${o.keep?'<w:keepNext/>':''}</w:pPr>${run(t,o)}</w:p>`;
+ let body='';
+ body+=para(doc.title,{b:1,sz:36,c:'1F3A5F',af:60});
+ (doc.meta||[]).forEach(m=>{body+=`<w:p><w:pPr><w:spacing w:after="30"/></w:pPr>${run(m[0]+': ',{b:1,sz:22})}${run(m[1],{sz:22})}</w:p>`;});
+ doc.blocks.forEach(bl=>{
+  if(bl.h){body+=para(bl.h,{b:1,sz:28,c:'1F3A5F',bf:240,af:100,keep:1});return;}
+  const tb=bl.table,tot=tb.widths.reduce((a,b)=>a+b,0),ws=tb.widths.map(w=>Math.round(w/tot*W));
+  if(tb.title)body+=para(tb.title,{b:1,sz:24,c:'2E5C8A',bf:120,af:80,keep:1});
+  let x=`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFC9D4"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  const cell=(t,i,o)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[i]}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/>${o.al?`<w:jc w:val="${o.al}"/>`:''}</w:pPr>${run(t,{b:o.b,c:o.c,sz:20})}</w:p></w:tc>`;
+  x+=`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${tb.head.map((h,i)=>cell(h,i,{fill:'1F3A5F',b:1,c:'FFFFFF',al:'center'})).join('')}</w:tr>`;
+  tb.rows.forEach((row,ri)=>{
+   const cl=(tb.cls&&tb.cls[ri])||'',fill=cl==='top'?'E2F5E9':cl==='bot'?'FBE4E2':cl==='tot'?'EEF2F7':'';
+   x+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${row.map((c,i)=>{let v=c,t=tb.types[i]||'t';if(c&&typeof c==='object'){v=c.v;t=c.t||t;}
+    let s=(v===''||v==null||(typeof v==='number'&&isNaN(v)))?'':typeof v==='number'?(t==='d'?(Math.round(v*10)/10).toFixed(1):String(Math.round(v))):String(v);
+    return cell(s,i,{fill,b:cl==='tot',al:t==='t'?'':'center'});}).join('')}</w:tr>`;
+  });
+  body+=x+'</w:tbl>'+para('',{af:60});
+ });
+ const sect='<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr>';
+ const files=[
+  {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`},
+  {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+  {name:'word/_rels/document.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'word/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="tk-TM"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`},
+  {name:'word/document.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}${sect}</w:body></w:document>`}
+ ];
+ return zipStore(files);
+}
+
+const fmtT=r=>tmFmt(r.time||r.received);
+function buildReport(o){
+ const per=o.per,ym=o.ym,sc=o.scope;
+ const inScope=r=>sc==='all'||(sc[0]==='c'?crsOf(r)===+sc.slice(1):gNum(r.group)===+sc.slice(1));
+ const base=perRows(per,ym),rows=base.filter(inScope);
+ const scopeLabel=sc==='all'?'Ähli toparlar':sc[0]==='c'?'Topar aralygy '+CRS[sc.slice(1)]:'Topar '+sc.slice(1);
+ const perLabel=per==='a'?'Ähli wagt':monLabel(ym);
+ const A=aggRows(rows),tabs={},w={};
+ const gl=sc==='all'?GRP.slice():sc[0]==='c'?GRP.filter(g=>Math.floor(g/100)===+sc.slice(1)):[+sc.slice(1)];
+ const by={};rows.forEach(r=>{const g=gNum(r.group);(by[g]||(by[g]=[])).push(r);});if(by[0]&&sc==='all')gl.push(0);
+ const G=x=>x?x:'Başga';
+ const sec=[];
+ if(o.sec.sum){
+  const t1={title:'Umumy ýetişik — '+scopeLabel,head:['Görkeziji','Bahasy'],types:['t','t'],widths:[30,16],rows:[['Netije sany',{v:A.n,t:'i'}],['Talyp sany',{v:A.students,t:'i'}],['Ortaça göterim (%)',{v:A.pct,t:'d'}],['Ortaça baha',{v:A.grade,t:'d'}],['Dogry jogaplar',{v:A.ok,t:'i'}],['Ýalňyş jogaplar',{v:A.bad,t:'i'}]]};
+  const tabsArr=[t1];
+  if(sc==='all'||sc[0]==='c'){
+   const cr=[1,2,3].filter(c=>sc==='all'||c===+sc.slice(1)),rr=[];
+   cr.forEach(c=>{const x=aggRows(base.filter(r=>crsOf(r)===c)),gc=new Set(base.filter(r=>crsOf(r)===c).map(r=>gNum(r.group))).size;rr.push([CRS[c],gc,x.students,x.n,x.pct,x.grade,x.ok,x.bad]);});
+   tabsArr.push({title:'Topar aralyklary boýunça umumy ýetişik',head:['Topar aralygy','Topar (netijeli)','Talyp','Netije','Ort. %','Ort. baha','Dogry','Ýalňyş'],types:['t','i','i','i','d','d','i','i'],widths:[26,14,10,10,10,10,10,10],rows:rr});
+  }
+  sec.push({key:'sum',sheet:'Umumy ýetişik',tables:tabsArr});
+ }
+ if(o.sec.grp){
+  const rr=gl.map(g=>{const rs=by[g]||[],a=aggRows(rs);return rs.length?[G(g),a.students,a.n,a.grade,a.pct,a.ok,a.bad]:[G(g),'','','','','',''];});
+  rr.push(['JEMI',A.students,A.n,A.grade,A.pct,A.ok,A.bad]);
+  sec.push({key:'grp',sheet:'Toparlar',tables:[{title:'Toparlar boýunça ýetişik — '+scopeLabel,head:['Topar','Talyp','Netije','Ort. baha','Ort. %','Dogry','Ýalňyş'],types:['i','i','i','d','d','i','i'],widths:[12,10,10,12,12,10,10],rows:rr,cls:rr.map((_,i)=>i===rr.length-1?'tot':'')}]});
+ }
+ if(o.sec.stu||o.sec.ext){
+  const sr=[],sc2=[],er=[],ec=[];
+  gl.forEach(g=>{const rs=by[g]||[];if(!rs.length)return;const L=aggRows(rs).list.slice().sort(rankCmp),{top,bot}=splitExtremes(L),T=new Set(top),B=new Set(bot);
+   L.forEach(s=>{sr.push([G(g),s.name,s.grade,s.pct,s.ok,s.bad,s.n]);sc2.push(T.has(s)?'top':B.has(s)?'bot':'');});
+   top.forEach(s=>{er.push([G(g),'Iň oňat',s.name,s.grade,s.pct,s.ok,s.bad]);ec.push('top');});
+   bot.forEach(s=>{er.push([G(g),'Iň pes',s.name,s.grade,s.pct,s.ok,s.bad]);ec.push('bot');});
+  });
+  if(o.sec.stu)sec.push({key:'stu',sheet:'Talyplar',tables:[{title:'Talyplaryň sanawy (zeleni — iň oňatlar, gyzyl — iň pesler)',head:['Topar','Ady familiýasy','Baha','Göterim (%)','Dogry','Ýalňyş','Synag sany'],types:['i','t','d','d','i','i','i'],widths:[10,36,10,13,10,10,12],rows:sr,cls:sc2}]});
+  if(o.sec.ext)sec.push({key:'ext',sheet:'Iň oňat we iň pes',tables:[{title:'Her toparda iň oňat we iň pes talyplar',head:['Topar','Kategoriýa','Ady familiýasy','Baha','Göterim (%)','Dogry','Ýalňyş'],types:['i','t','t','d','d','i','i'],widths:[10,14,36,10,13,10,10],rows:er,cls:ec}]});
+ }
+ if(o.sec.det){
+  const dr=rows.slice().sort((a,b)=>(gNum(a.group)||999)-(gNum(b.group)||999)||String(a.name).localeCompare(String(b.name))||String(a.time||'').localeCompare(String(b.time||''))).map(r=>[G(gNum(r.group)),r.name,r.test,Number(r.grade),parseFloat(r.pct),Number(r.correct),Number(r.wrong),fmtT(r)]);
+  sec.push({key:'det',sheet:'Netijeler',tables:[{title:'Ähli netijeler (tertipde)',head:['Topar','Ady familiýasy','Synag','Baha','Göterim (%)','Dogry','Ýalňyş','Wagty'],types:['i','t','t','d','d','i','i','t'],widths:[10,34,34,10,13,10,10,18],rows:dr}]});
+ }
+ const meta=[['Mugallym',TEACH?TEACH.name:''],['Ders',TEACH?TEACH.subject:''],['Dönem',perLabel],['Toparlar',scopeLabel],['Netije sany',String(A.n)],['Eksport senesi',fmtT({time:tmISO()})]];
+ return {meta,sec,scopeLabel,perLabel,n:A.n};
+}
+async function doExport(o){
+ const rep=buildReport(o);
+ if(!rep.n){toast('Saýlanan dönemde netije ýok');return false;}
+ if(!rep.sec.length){toast('Iň az bir bölüm saýlaň');return false;}
+ const title='MyTest — Netijeler hasabaty',fn='netijeler_'+safeName(rep.scopeLabel.replace(/\s+/g,'_'))+'_'+(o.per==='a'?'ahli':o.ym);
+ if(o.fmt==='xlsx'){
+  const meta=rep.meta.filter(m=>m[0]!=='Netije sany').map(m=>m[0]+': '+m[1]).join('  ·  ');
+  const blob=xlsxBuild({sheets:rep.sec.map(x=>({name:x.sheet,title,meta,tables:x.tables,widths:x.tables.reduce((a,t)=>{(t.widths||[]).forEach((w,i)=>a[i]=Math.max(a[i]||0,w));return a;},[])}))});
+  saveBlob(blob,fn+'.xlsx');
+ }else{
+  const heads={sum:'Umumy ýetişik',grp:'Toparlar boýunça ýetişik',stu:'Talyplaryň sanawy',ext:'Iň oňat we iň pes talyplar',det:'Ähli netijeler'};
+  const blocks=[];let k=0;rep.sec.forEach(x=>{blocks.push({h:(++k)+'. '+heads[x.key]});x.tables.forEach(t=>blocks.push({table:{...t,title:x.key==='sum'?t.title:''}}));});
+  saveBlob(docxBuild({title,meta:rep.meta,blocks}),fn+'.docx');
+ }
+ toast('Eksport taýýar ✓');return true;
+}
+function openExport(){
+ const ov=document.createElement('div');ov.className='ovl';
+ const secs=[['sum','Umumy ýetişik (ähli toparlar we aralyklar boýunça)',1],['grp','Her toparyň ýetişigi (aýratyn)',1],['stu','Talyplaryň sanawy: topar, ady familiýasy, baha, %, dogry, ýalňyş',1],['ext','Her toparda iň oňat we iň pes talyplar',1],['det','Ähli netijeler (her synag aýratyn)',0]];
+ ov.innerHTML=`<div class="card"><div class="nm" style="margin-bottom:10px">📤 Eksport</div>
+  <div class="acts" style="margin-bottom:10px"><button class="p" data-f="xlsx" id="xf1">📗 Excel (.xlsx)</button><button data-f="docx" id="xf2">📘 Word (.docx)</button></div>
+  <div class="row2"><select id="xper"><option value="m">Saýlanan aý: ${esc(monLabel(mmon))}</option><option value="a">Ähli wagt</option></select>
+  <select id="xsc"><option value="all">Ähli toparlar</option><option value="c1">101–118</option><option value="c2">201–218</option><option value="c3">301–318</option>${GRP.map(g=>`<option value="g${g}">Topar ${g}</option>`).join('')}</select></div>
+  <div style="margin:12px 0 4px;font-weight:700;color:var(--gold)">Faýla nämeler girsin?</div>
+  ${secs.map(x=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:7px 0"><input type="checkbox" data-s="${x[0]}" ${x[2]?'checked':''} style="width:20px;height:20px;margin-top:1px;flex:none"><span>${x[1]}</span></label>`).join('')}
+  <div class="mut" id="xinfo" style="margin:8px 0"></div>
+  <div class="acts" style="margin:6px 0 0"><button class="p" id="xgo">⬇️ Ýükle</button><button id="xno">Ýap</button></div></div>`;
+ let fmt='xlsx';
+ const o=()=>({fmt,per:ov.querySelector('#xper').value,ym:mmon,scope:ov.querySelector('#xsc').value,sec:Object.fromEntries([...ov.querySelectorAll('[data-s]')].map(c=>[c.dataset.s,c.checked]))});
+ const info=()=>{const r=buildReport({...o(),sec:{}});ov.querySelector('#xinfo').textContent='Saýlanan netije sany: '+r.n;};
+ ov.querySelector('#xper').value=mper;ov.querySelector('#xsc').value=mcrs?'c'+mcrs:'all';info();
+ ov.addEventListener('change',info);
+ ov.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f){fmt=b.dataset.f;ov.querySelector('#xf1').className=fmt==='xlsx'?'p':'';ov.querySelector('#xf2').className=fmt==='docx'?'p':'';}
+  else if(b.id==='xno')ov.remove();
+  else if(b.id==='xgo'){b.disabled=true;try{if(await doExport(o()))ov.remove();}catch(err){toast('Eksport ýalňyşlygy');}b.disabled=false;}
+ });
+ document.body.appendChild(ov);
+}
+$('mexp').onclick=openExport;$('exp1').onclick=openExport;
+
+$('urows').addEventListener('click',e=>{const b=e.target.closest('[data-blk]');if(b)toggleBlock(b.dataset.blk);});
+$('uq').addEventListener('input',renderUsers);
+$('ugrid').addEventListener('click',e=>{const b=e.target.closest('[data-ug]');if(b){ugrp=+b.dataset.ug;$('uq').value='';renderUsers();scrollTo({top:0});}});
+$('uback').onclick=()=>{ugrp=null;renderUsers();scrollTo({top:0});};
+$('tedit').onclick=()=>{$('setup').hidden=false;$('app').hidden=true;$('tabs').hidden=true;scrollTo({top:0});};
+function applyTheme(t){
+ document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'🌙 Gara':'☀️ Ak';
+ $('theme').title=t==='dark'?'Ak reňke geç':'Gara reňke geç';
+ let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content=t==='dark'?'#000000':'#ffffff';
+}
+applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'light':'dark');
+$('theme').onclick=()=>{const n=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';try{localStorage.setItem('mts_theme',n)}catch(e){}applyTheme(n);};
+const hasOwnGate=()=>!!localStorage.getItem('mts_gate');
+function gateModal(){
+ const ov=document.createElement('div');ov.className='ovl';
+ ov.innerHTML=`<div class="card"><div class="nm" style="margin-bottom:6px">🔐 Hususy gorag kody</div>
+  <div class="mut" style="margin-bottom:10px">${hasOwnGate()?'Häzir siziň hususy kodyňyz işleýär.':'Häzir gorag kody ýok.'} Gorag kody islege görä goýulýar we bu enjamda ýatda saklanýar.</div>
+  <input id="gn1" type="password" placeholder="Täze gorag kody (iň az 6 simwol)" autocomplete="off" style="margin-bottom:8px">
+  <input id="gn2" type="password" placeholder="Kody gaýtalaň" autocomplete="off">
+  <div class="hint" style="margin:10px 0 0;border-left-color:var(--bad)">⚠️ Kody ýatdan çykarsaňyz, programmanyň maglumatyny arassalamaly bolarsyňyz (netijeler pozular). Kody ýazyp saklaň.</div>
+  <div class="acts" style="margin:12px 0 0"><button class="p" id="gsave">💾 Ýatda sakla</button><button id="gno">Ýap</button></div>
+  ${hasOwnGate()?'<button class="d" id="greset" style="width:100%;margin-top:8px">🗑 Gorag kodyny aýyr</button>':''}
+  <div id="gmsg" class="mut" style="margin-top:8px;min-height:18px"></div></div>`;
+ ov.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='gno')ov.remove();
+  else if(b.id==='gsave'){
+   const a=ov.querySelector('#gn1').value.trim(),c=ov.querySelector('#gn2').value.trim(),m=ov.querySelector('#gmsg');
+   if(a.length<6){m.textContent='Kod iň az 6 simwol bolmaly.';return;}
+   if(a!==c){m.textContent='Iki kod deň däl.';return;}
+   localStorage.setItem('mts_gate',H(a.toUpperCase()));localStorage.setItem('mts_open',H(a.toUpperCase()));ov.remove();toast('Hususy gorag kody ýatda saklandy ✓');
+  }else if(b.id==='greset'){
+   if(confirm('Gorag kody aýrylsynmy?')){localStorage.removeItem('mts_gate');ov.remove();toast('Gorag kody aýryldy');}
+  }
+ });
+ document.body.appendChild(ov);
+}
+$('tpw').onclick=gateModal;
+function tryUnlock(){
+ const until=+localStorage.getItem('mts_lock_until')||0;
+ if(Date.now()<until){$('lerr').textContent='Gaty köp synanyşyk. '+Math.ceil((until-Date.now())/1000)+' sekunt garaşyň.';return;}
+ if([$('pw').value.trim(),$('pw').value.trim()+'/'].some(v=>H(v.toUpperCase())===(localStorage.getItem('mts_gate')||GATE))){
+  fails=0;localStorage.setItem('mts_open','1');try{sessionStorage.setItem('mts_ok','1')}catch(e){}
+  $('lock').hidden=true;$('pw').value='';$('lerr').textContent='';enter();
+ }else{
+  fails++;$('pw').value='';
+  if(fails>=5){fails=0;localStorage.setItem('mts_lock_until',String(Date.now()+60000));$('lerr').textContent='5 gezek ýalňyş. 60 sekunt garaşyň.';}
+  else $('lerr').textContent='Kod nädogry ('+fails+'/5)';
+ }
+}
+function enter(){
+ $('setup').hidden=false;
+ const sv=localStorage.getItem('mts_code');
+ $('code').value=sv||randCode();
+ if(TEACH){$('tn').value=TEACH.name||'';$('ts').value=TEACH.subject||'';}
+ if(sv&&TEACH&&TEACH.name)startServer();
+}
+$('unlock').onclick=tryUnlock;
+$('peye').onclick=()=>{const i=$('pw'),show=i.type==='password';i.type=show?'text':'password';$('peye').textContent=show?'🙈 Kody gizle':'👁 Kody görkez';};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
+setInterval(()=>{if(code)publishAnn();},600000);
+setInterval(()=>{if(code&&!$('v3').hidden)renderUsers();},30000);
+let okSess=false;try{okSess=sessionStorage.getItem('mts_ok')==='1'}catch(e){}
+if(localStorage.getItem('mts_open'))enter();else{$('lock').hidden=false;if(hasOwnGate())$('lock').querySelector('.mut').textContent='Hususy gorag kodyňyzy giriziň.';}
+</script></body></html>
